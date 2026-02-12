@@ -1,0 +1,22 @@
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import { userModel } from "../../model/users-model.js";
+
+export const logIn = async (req, res) => {
+  const body = req.body;
+  const user = await userModel.findOne({ email: body.email });
+  if (!user) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
+
+  const result = await bcrypt.compare(body.password, user.password);
+  if (result === true) {
+    const token = jwt.sign({ email: user.email, id: user._id }, "secret-key");
+
+    return res.send({ message: `User ${body.email} logged in!`, token: token });
+  }
+
+  return res.status(401).json({ message: "Invalid email or password" });
+};
